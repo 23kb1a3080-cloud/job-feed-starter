@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Fresher Job Feed</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-hover: #fbfcfe;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --chip-bg: #dbeafe;
+      --chip-text: #1e40af;
+      --exp-bg: #f3f4f6;
+      --exp-text: #374151;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #991b1b;
+      --skeleton: #e5e7eb;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b0f17;
+        --surface: #131a26;
+        --surface-hover: #182130;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --border: #263143;
+        --accent: #60a5fa;
+        --accent-hover: #93c5fd;
+        --chip-bg: #1e3a5f;
+        --chip-text: #bfdbfe;
+        --exp-bg: #1f2937;
+        --exp-text: #d1d5db;
+        --error-bg: #2b1416;
+        --error-border: #7f1d1d;
+        --error-text: #fecaca;
+        --skeleton: #1f2937;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-hover: #182130;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #263143;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --chip-bg: #1e3a5f;
+      --chip-text: #bfdbfe;
+      --exp-bg: #1f2937;
+      --exp-text: #d1d5db;
+      --error-bg: #2b1416;
+      --error-border: #7f1d1d;
+      --error-text: #fecaca;
+      --skeleton: #1f2937;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.375rem;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9375rem;
+    }
+
+    .input:focus, .select:focus, .btn:focus, .theme-btn:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 24px;
+      margin-bottom: 12px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .clear-link {
+      border: none;
+      background: none;
+      padding: 4px 0;
+      color: var(--accent);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .feed {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .job-title {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .job-title a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .job-title a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .city-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .company {
+      margin: 4px 0 12px;
+      font-size: 0.9375rem;
+      color: var(--muted);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8125rem;
+    }
+
+    .exp-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--exp-bg);
+      color: var(--exp-text);
+      font-weight: 500;
+    }
+
+    .posted-at {
+      color: var(--muted);
+    }
+
+    .state-box {
+      padding: 28px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .state-box.error {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .state-title {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .state-desc {
+      margin: 0 0 14px;
+      font-size: 0.875rem;
+      color: inherit;
+      opacity: 0.9;
+    }
+
+    .btn {
+      min-height: 40px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .skeleton-line {
+      height: 14px;
+      border-radius: 6px;
+      background: var(--skeleton);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .skeleton-line.title { width: 62%; height: 18px; margin-bottom: 10px; }
+    .skeleton-line.company { width: 38%; margin-bottom: 14px; }
+    .skeleton-line.meta { width: 48%; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (min-width: 600px) {
+      .container {
+        padding: 24px 20px 40px;
+      }
+
+      h1 {
+        font-size: 1.625rem;
+      }
+
+      .controls {
+        grid-template-columns: 1.4fr 1fr;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div>
+        <h1>Fresher Job Feed</h1>
+        <p class="subtitle">Entry-level roles (0–1 yrs, Freshers &amp; Internships), newest first</p>
+      </div>
+      <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Theme</button>
+    </header>
+
+    <section class="controls" aria-label="Filter jobs">
+      <div class="field">
+        <label for="search-input">Role</label>
+        <input id="search-input" class="input" type="search" placeholder="Search title (e.g. analyst, developer)" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="city-select">City</label>
+        <select id="city-select" class="select">
+          <option value="">All cities</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <span id="result-count" aria-live="polite">Loading jobs...</span>
+      <button id="clear-filters" class="clear-link hidden" type="button">Clear filters</button>
+    </div>
+
+    <div id="state-container"></div>
+    <ul id="job-list" class="feed" aria-live="polite"></ul>
+  </main>
+
+  <script>
+    const searchInput = document.getElementById("search-input");
+    const citySelect = document.getElementById("city-select");
+    const resultCount = document.getElementById("result-count");
+    const clearFiltersBtn = document.getElementById("clear-filters");
+    const stateContainer = document.getElementById("state-container");
+    const jobList = document.getElementById("job-list");
+    const themeToggle = document.getElementById("theme-toggle");
+
+    let activeController = null;
+    let debounceTimer = null;
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeHttpUrl(rawUrl) {
+      if (typeof rawUrl !== "string") return "";
+      const trimmed = rawUrl.trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+    }
+
+    function formatDaysAgo(postedOn) {
+      if (typeof postedOn !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(postedOn)) {
+        return postedOn ? String(postedOn) : "Recently";
+      }
+      const [y, m, d] = postedOn.split("-").map(Number);
+      const postedDate = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((today - postedDate) / 86400000);
+
+      if (diffDays <= 0) return "0 days ago";
+      if (diffDays === 1) return "1 day ago";
+      return `${diffDays} days ago`;
+    }
+
+    function showLoading() {
+      jobList.innerHTML = "";
+      jobList.setAttribute("aria-busy", "true");
+      resultCount.textContent = "Loading jobs...";
+      stateContainer.innerHTML = Array.from({ length: 3 }, () => `
+        <div class="card" aria-hidden="true">
+          <div class="skeleton-line title"></div>
+          <div class="skeleton-line company"></div>
+          <div class="skeleton-line meta"></div>
+        </div>
+      `).join("");
+    }
+
+    function showEmpty(hasFilters) {
+      jobList.innerHTML = "";
+      jobList.removeAttribute("aria-busy");
+      resultCount.textContent = "0 jobs";
+      stateContainer.innerHTML = `
+        <div class="state-box">
+          <p class="state-title">No matching jobs found</p>
+          <p class="state-desc">${hasFilters ? "Try clearing or broadening your city or role search." : "There are no fresher jobs available right now."}</p>
+          ${hasFilters ? '<button id="empty-reset-btn" class="btn" type="button">Reset filters</button>' : ""}
+        </div>
+      `;
+      const resetBtn = document.getElementById("empty-reset-btn");
+      if (resetBtn) resetBtn.addEventListener("click", resetFilters);
+    }
+
+    function showError(message) {
+      jobList.innerHTML = "";
+      jobList.removeAttribute("aria-busy");
+      resultCount.textContent = "Failed to load jobs";
+      stateContainer.innerHTML = `
+        <div class="state-box error" role="alert">
+          <p class="state-title">Could not load job feed</p>
+          <p class="state-desc">${escapeHtml(message)}</p>
+          <button id="retry-btn" class="btn" type="button">Try again</button>
+        </div>
+      `;
+      document.getElementById("retry-btn").addEventListener("click", () => {
+        loadCities();
+        loadJobs();
+      });
+    }
+
+    function renderJobs(jobs) {
+      jobList.removeAttribute("aria-busy");
+      const hasFilters = Boolean(citySelect.value || searchInput.value.trim());
+      clearFiltersBtn.classList.toggle("hidden", !hasFilters);
+
+      if (!Array.isArray(jobs) || jobs.length === 0) {
+        showEmpty(hasFilters);
+        return;
+      }
+
+      stateContainer.innerHTML = "";
+      resultCount.textContent = jobs.length === 1 ? "Showing 1 job" : `Showing ${jobs.length} jobs`;
+
+      jobList.innerHTML = jobs.map((job) => {
+        const title = escapeHtml(job.title || "Untitled Role");
+        const company = escapeHtml(job.company || "Unknown Company");
+        const city = escapeHtml(job.city || "Remote");
+        const experience = escapeHtml(job.experience || "Fresher");
+        const postedLabel = escapeHtml(formatDaysAgo(job.posted_on));
+        const postedDate = escapeHtml(job.posted_on || "");
+        const href = safeHttpUrl(job.url);
+
+        const titleHtml = href
+          ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${title}</a>`
+          : title;
+
+        return `
+          <li class="card">
+            <div class="card-top">
+              <h2 class="job-title">${titleHtml}</h2>
+              <span class="city-chip">${city}</span>
+            </div>
+            <p class="company">${company}</p>
+            <div class="card-meta">
+              <span class="exp-badge">${experience}</span>
+              <time class="posted-at" datetime="${postedDate}" title="${postedDate}">${postedLabel}</time>
+            </div>
+          </li>
+        `;
+      }).join("");
+    }
+
+    async function loadCities() {
+      try {
+        const res = await fetch("/cities");
+        if (!res.ok) throw new Error(`Cities request failed (${res.status})`);
+        const cities = await res.json();
+        const selected = citySelect.value;
+        const options = ['<option value="">All cities</option>'];
+        if (Array.isArray(cities)) {
+          for (const city of cities) {
+            const safe = escapeHtml(city);
+            options.push(`<option value="${safe}">${safe}</option>`);
+          }
+        }
+        citySelect.innerHTML = options.join("");
+        if (selected) citySelect.value = selected;
+      } catch (err) {
+        // Keep "All cities" available if /cities fails temporarily.
+        console.error(err);
+      }
+    }
+
+    async function loadJobs() {
+      if (activeController) activeController.abort();
+      activeController = new AbortController();
+
+      const params = new URLSearchParams();
+      const city = citySelect.value.trim();
+      const q = searchInput.value.trim();
+      if (city) params.set("city", city);
+      if (q) params.set("q", q);
+
+      const url = params.toString() ? `/jobs?${params.toString()}` : "/jobs";
+      showLoading();
+
+      try {
+        const res = await fetch(url, { signal: activeController.signal });
+        if (!res.ok) throw new Error(`Server returned HTTP ${res.status}`);
+        const jobs = await res.json();
+        renderJobs(jobs);
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        showError(err.message || "Network error while fetching /jobs.");
+      }
+    }
+
+    function resetFilters() {
+      clearTimeout(debounceTimer);
+      citySelect.value = "";
+      searchInput.value = "";
+      loadJobs();
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem("theme");
+      if (saved === "dark" || saved === "light") {
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+      updateThemeButton();
+    }
+
+    function effectiveTheme() {
+      const explicit = document.documentElement.getAttribute("data-theme");
+      if (explicit) return explicit;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function updateThemeButton() {
+      const dark = effectiveTheme() === "dark";
+      themeToggle.textContent = dark ? "Light mode" : "Dark mode";
+      themeToggle.setAttribute("aria-pressed", String(dark));
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const next = effectiveTheme() === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+      updateThemeButton();
+    });
+
+    citySelect.addEventListener("change", loadJobs);
+
+    searchInput.addEventListener("input", () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(loadJobs, 250);
+    });
+
+    clearFiltersBtn.addEventListener("click", resetFilters);
+
+    initTheme();
+    loadCities();
+    loadJobs();
+  </script>
+</body>
+</html>
